@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tomato Live — Backend Status</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 48px 20px; }
+    .card { max-width: 720px; margin: 0 auto; background: #1e293b; border-radius: 16px; padding: 32px; box-shadow: 0 20px 40px rgba(0,0,0,0.35); }
+    h1 { margin: 0 0 8px; color: #f97316; font-size: 28px; }
+    p { color: #cbd5e1; line-height: 1.6; }
+    .links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+    a { text-decoration: none; background: #f97316; color: #fff; padding: 10px 18px; border-radius: 8px; font-weight: 600; }
+    a.secondary { background: #334155; }
+    .badge { display: inline-block; background: #16a34a; color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+    pre { background: #0f172a; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; color: #93c5fd; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">● LIVE API</span>
+    <h1>Tomato Live — Dispatch & Tracking Backend</h1>
+    <p>Java 21 · Spring Boot 3.4 · PostgreSQL · Redis GEO &amp; Queue · Server-Sent Events · Grounded AI Support</p>
+    <div class="links">
+      <a href="/docs">OpenAPI / Swagger Docs</a>
+      <a class="secondary" href="/actuator/health">Health Check</a>
+      <a class="secondary" href="/api/metrics/summary">Dispatch Metrics (p50/p95/p99)</a>
+    </div>
+    <pre>POST /api/eval/actors
+POST /api/orders                  (Idempotency-Key header)
+POST /api/orders/:id/status       (PLACED -> ACCEPTED -> READY -> PICKED_UP -> DELIVERED)
+POST /api/payments/webhook        (X-Signature HMAC-SHA256)
+POST /api/riders/:id/location     (Redis GEO + 60s TTL)
+GET  /api/riders/:id/offers
+POST /api/riders/:id/offers/:offerId/accept
+GET  /api/orders/:id/track        (SSE live location + ETA)
+POST /api/support/ask             (Grounded DB tool calls + delay classifier)</pre>
+  </div>
+</body>
+</html>

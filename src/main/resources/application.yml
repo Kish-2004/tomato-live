@@ -1,0 +1,58 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: tomato-live
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5435/tomato_live}
+    username: ${DB_USERNAME:tomato}
+    password: ${DB_PASSWORD:tomato_dev_password}
+    hikari:
+      maximum-pool-size: 20
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      ssl:
+        enabled: ${REDIS_SSL_ENABLED:false}
+      timeout: 3000ms
+
+springdoc:
+  swagger-ui:
+    path: /docs
+  api-docs:
+    path: /v3/api-docs
+
+tomato:
+  jwt:
+    secret: ${JWT_SECRET:change-this-to-a-strong-256-bit-secret-key-for-production-123456}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  eval:
+    enabled: ${ENABLE_EVAL_HOOKS:true}
+  webhook:
+    secret: ${WEBHOOK_SECRET:whsec_aiopen_r2_test}
+    tolerance-seconds: 300
+  dispatch:
+    radius-km: ${DISPATCH_RADIUS_KM:10.0}
+    offer-timeout-seconds: ${OFFER_TIMEOUT_SECONDS:30}
+    rider-offline-seconds: ${RIDER_OFFLINE_SECONDS:60}
+    max-retries: ${DISPATCH_MAX_RETRIES:5}
+  ai:
+    gemini-api-key: ${GEMINI_API_KEY:}
+    groq-api-key: ${GROQ_API_KEY:}
