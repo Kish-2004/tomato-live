@@ -90,19 +90,23 @@ def run_full_check():
                          headers=auth_hdr(rests[0]["token"]), json={"status": "READY"}).status_code == 200
     time.sleep(2)
 
-    # 7. Accept offer
+    # 7. Poll for async dispatch offer (up to 15 seconds for cloud DB latency)
     accepted = False
-    for rider in riders:
-        offers = requests.get(f"{BASE}/api/riders/{rider['id']}/offers",
-                              headers=auth_hdr(rider["token"])).json().get("offers", [])
-        if offers:
-            acc = requests.post(f"{BASE}/api/riders/{rider['id']}/offers/{offers[0]['offer_id']}/accept",
-                                headers=auth_hdr(rider["token"]))
-            assert acc.status_code == 200, f"Offer accept failed: {acc.text}"
-            accepted = True
-            print(f"[PASS] M4 Rider {rider['id']} accepted offer {offers[0]['offer_id']}")
+    for attempt in range(15):
+        for rider in riders:
+            offers = requests.get(f"{BASE}/api/riders/{rider['id']}/offers",
+                                  headers=auth_hdr(rider["token"])).json().get("offers", [])
+            if offers:
+                acc = requests.post(f"{BASE}/api/riders/{rider['id']}/offers/{offers[0]['offer_id']}/accept",
+                                    headers=auth_hdr(rider["token"]))
+                assert acc.status_code == 200, f"Offer accept failed: {acc.text}"
+                accepted = True
+                print(f"[PASS] M4 Rider {rider['id']} accepted offer {offers[0]['offer_id']} (poll #{attempt + 1})")
+                break
+        if accepted:
             break
-    assert accepted, "No rider received an offer!"
+        time.sleep(1)
+    assert accepted, "No rider received an offer within 15s!"
 
     # 8. AI Support grounded check
     ans = requests.post(f"{BASE}/api/support/ask",
